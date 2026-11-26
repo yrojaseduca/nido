@@ -1,5 +1,6 @@
 .calendar-controls { display: flex; gap: 6px; }
-.calendar-controls button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #fff; color: #172346; box-shadow: 0 3px 10px #bdcada30; font-size: 20px; line-height: 1; }
+.calendar-controls button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e4e9f2; border-radius: 9px; background: #fff; color: #172346; box-shadow: 0 3px 10px #bdcada30; font-family: Arial, sans-serif; font-size: 24px; line-height: 34px; }
+.calendar-controls button:hover { border-color: #6655ed; color: #6655ed; }
 .calendar-views { display: flex; gap: 6px; padding: 4px; border-radius: 11px; background: #edf0f7; }
 .calendar-views button { flex: 1; padding: 8px 4px; border: 0; border-radius: 8px; background: transparent; color: #71809c; font-size: 12px; }
 .calendar-views button.selected { background: #6655ed; color: #fff; font-weight: 700; box-shadow: 0 4px 10px #6655ed44; }

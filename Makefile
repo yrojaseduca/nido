@@ -9,7 +9,7 @@ COMPOSE_PROD = docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
 
 .PHONY: dev-up dev-down dev-down-hard dev-watch dev-logs-vue prod-up prod-down prod-build logs status clean
 
-.PHONY: help check pre-push install-hooks test test-unit test-gitops test-host test-filter test-docker test-docker-filter phpstan php-cs-fixer-dry-run php-cs-fixer-fix rector rector-dry-run frontend-build composer-install npm-install db-migrate db-import-json db-create-user db-assign-user-group
+.PHONY: help check pre-push install-hooks test test-unit test-gitops test-host test-filter test-docker test-docker-filter phpstan php-cs-fixer-dry-run php-cs-fixer-fix rector rector-dry-run frontend-build composer-install npm-install db-migrate db-import-json db-create-user db-assign-user-group create-superadmin
 
 help:
 	@echo "Desarrollo: make dev-up, make dev-watch, make dev-down"
@@ -26,6 +26,7 @@ help:
 	@echo "  make php-cs-fixer-fix — aplicar formato PHP"
 	@echo "  make rector      — aplicar refactorizaciones Rector"
 	@echo "  make rector-dry-run — revisar cambios Rector sin aplicarlos"
+	@echo "  make create-superadmin EMAIL=usuario@dominio.com — promover una cuenta verificada"
 
 check: php-cs-fixer-dry-run phpstan rector-dry-run test-docker frontend-build
 	@echo "✅ Todas las verificaciones han pasado. La rama está lista para revisar o subir."
@@ -167,3 +168,7 @@ composer-install:
 npm-install:
 	@echo "📦 Instalando dependencias del frontend..."
 	docker compose exec node npm install
+
+create-superadmin:
+	@test -n "$(EMAIL)" || (echo "Uso: make create-superadmin EMAIL=usuario@dominio.com" >&2; exit 1)
+	docker compose exec php php bin/create-superadmin.php "$(EMAIL)"

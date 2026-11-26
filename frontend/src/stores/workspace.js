@@ -14,10 +14,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         if (!localStorage.getItem('nido_token')) return;
         loading.value = true;
         error.value = null;
+        workspaces.value = [];
         try {
             const response = await fetchWorkspaces();
             workspaces.value = response.data || [];
             if (!selectedWorkspace.value && workspaces.value.length) select(workspaces.value[0].id);
+            if (!workspaces.value.some((workspace) => workspace.id === selectedId.value)) {
+                selectedId.value = null;
+                localStorage.removeItem('nido_workspace_id');
+            }
         } catch (requestError) {
             error.value = requestError.message;
         } finally {
@@ -27,7 +32,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     function select(workspaceId) {
         selectedId.value = workspaceId;
-        localStorage.setItem('nido_workspace_id', workspaceId);
+        if (workspaceId) {
+            localStorage.setItem('nido_workspace_id', workspaceId);
+        } else {
+            localStorage.removeItem('nido_workspace_id');
+        }
     }
 
     return { workspaces, selectedId, selectedWorkspace, loading, error, load, select };

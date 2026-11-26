@@ -49,7 +49,23 @@ Dentro del Droplet, como `root`:
 
 ```bash
 apt update
-apt install -y docker.io docker-compose-v2
+apt install -y ca-certificates curl
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+
+cat > /etc/apt/sources.list.d/docker.sources <<'EOF'
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: noble
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 systemctl enable --now docker
 docker --version
 docker compose version
@@ -118,22 +134,9 @@ git ls-files .env frontend/.env
 
 Los archivos `.env`, `vendor`, `node_modules` y `dist` están excluidos por `.gitignore`.
 
-## 1.1. Diferencia entre las claves SSH
+## 1.1. Dónde se configura `github-nido`
 
-La clave SSH seleccionada al crear el Droplet en DigitalOcean sirve para entrar al servidor. No concede acceso a GitHub.
-
-Para que el Droplet pueda clonar este repositorio, genera una Deploy Key dentro del propio Droplet:
-
-```bash
-mkdir -p /root/.ssh
-chmod 700 /root/.ssh
-ssh-keygen -t ed25519 -C "nido-digitalocean" -f /root/.ssh/nido_github
-cat /root/.ssh/nido_github.pub
-```
-
-Añade el resultado en GitHub: `Settings → Deploy keys → Add deploy key`. Usa solo lectura.
-
-Configura el alias en `/root/.ssh/config`:
+El bloque siguiente se configura **en el Droplet**, no dentro del repositorio ni en tu ordenador personal. Indica a SSH que, cuando el servidor use el alias `github-nido`, debe conectarse a GitHub con la clave privada `/root/.ssh/nido_github`:
 
 ```ssh
 Host github-nido
@@ -142,6 +145,17 @@ Host github-nido
     IdentityFile /root/.ssh/nido_github
     IdentitiesOnly yes
 ```
+
+En el Droplet, el archivo completo es `/root/.ssh/config`. La clave privada debe existir allí y nunca debe copiarse al repositorio:
+
+```bash
+mkdir -p /root/.ssh
+chmod 700 /root/.ssh
+ssh-keygen -t ed25519 -C "nido-digitalocean" -f /root/.ssh/nido_github
+cat /root/.ssh/nido_github.pub
+```
+
+Añade la clave pública en GitHub: `Settings → Deploy keys → Add deploy key`, dentro de `yrojaseduca/nido`, con solo lectura.
 
 Protege los archivos y prueba la conexión:
 
@@ -156,6 +170,8 @@ Clona usando el alias, no `git@github.com` directamente:
 cd /opt
 git clone git@github-nido:yrojaseduca/nido.git nido
 ```
+
+La clave SSH personal de tu ordenador y la Deploy Key del Droplet son independientes. En tu ordenador puedes seguir usando el alias `github-personal`; en el Droplet debes usar `github-nido`.
 
 ## 2. Preparar el Droplet de DigitalOcean
 
@@ -183,16 +199,14 @@ ssh root@209.97.179.224
 
 Instala Docker Engine y Docker Compose Plugin siguiendo la documentación oficial de Ubuntu/Docker. No guardes claves privadas ni contraseñas dentro del repositorio.
 
-Instala el código en una ruta concreta, por ejemplo `/opt/nido`:
+Instala el código en una ruta concreta, por ejemplo `/opt/nido`. Como el acceso del Droplet está configurado con el alias `github-nido`, usa ese alias también al clonar:
 
 ```bash
 sudo mkdir -p /opt/nido
 sudo chown "$USER":"$USER" /opt/nido
-git clone git@github.com:yrojaseduca/nido.git /opt/nido
+git clone git@github-nido:yrojaseduca/nido.git /opt/nido
 cd /opt/nido
 ```
-
-Si el Droplet no tiene configurado acceso SSH a GitHub, añade una clave de despliegue al repositorio o usa un token de GitHub mediante HTTPS. La clave debe tener solo el acceso necesario.
 
 ## 3. Configurar variables de producción
 

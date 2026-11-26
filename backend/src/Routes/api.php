@@ -17,6 +17,7 @@ use App\Services\MemberService;
 use App\Services\AssignmentService;
 use App\Services\TaskDetailService;
 use App\Services\BalanceService;
+use App\Services\PlatformAdminService;
 
 return static function (Base $f3): void {
     $f3->route('GET /api/health', static function (): void {
@@ -317,5 +318,30 @@ return static function (Base $f3): void {
         $workspaceId = (string) $f3->get('PARAMS.workspaceId');
         if ($user === null || (new WorkspaceRepository())->findMember($workspaceId, (int) ($user['id'] ?? 0)) === null) { JsonResponse::send(['error' => 'Workspace not found'], 404); return; }
         JsonResponse::send(['data' => (new BalanceService())->summary($workspaceId)]);
+    });
+
+    $f3->route('GET /api/admin/me', static function (): void {
+        $user = (new SessionAuthenticator())->authenticate((string) ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+        $allowed = $user !== null && (new PlatformAdminService())->isAdmin((int) $user['id']);
+        JsonResponse::send(['data' => ['is_admin' => $allowed]], $user === null ? 401 : 200);
+    });
+
+    $f3->route('GET /api/admin/users', static function (): void {
+        $user = (new SessionAuthenticator())->authenticate((string) ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+        if ($user === null || !(new PlatformAdminService())->isAdmin((int) $user['id'])) { JsonResponse::send(['error' => 'Forbidden'], $user === null ? 401 : 403); return; }
+        JsonResponse::send(['data' => (new PlatformAdminService())->users()]);
+    });
+
+    $f3->route('GET /api/admin/workspaces', static function (): void {
+        $user = (new SessionAuthenticator())->authenticate((string) ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+        if ($user === null || !(new PlatformAdminService())->isAdmin((int) $user['id'])) { JsonResponse::send(['error' => 'Forbidden'], $user === null ? 401 : 403); return; }
+        JsonResponse::send(['data' => (new PlatformAdminService())->workspaces()]);
+    });
+
+    $f3->route('PATCH /api/admin/users/@userId/status', static function (Base $f3): void {
+        $user = (new SessionAuthenticator())->authenticate((string) ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+        if ($user === null || !(new PlatformAdminService())->isAdmin((int) $user['id'])) { JsonResponse::send(['error' => 'Forbidden'], $user === null ? 401 : 403); return; }
+        $active = (bool) (JsonRequest::body()['active'] ?? false);
+        try { $updated = (new PlatformAdminService())->setUserActive((int) $user['id'], (int) $f3->get('PARAMS.userId'), $active); JsonResponse::send(['data' => ['updated' => $updated]]); } catch (\Throwable $exception) { JsonResponse::send(['error' => $exception->getMessage()], 422); }
     });
 };

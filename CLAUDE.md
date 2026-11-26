@@ -4,7 +4,7 @@ Follow `AGENTS.md` as the canonical context for this repository.
 
 ## Project Summary
 
-ParkPass es una Terminal web para recepción y validación de tickets, configurable por marca.
+Nido es una aplicación para organizar tareas, calendario y colaboración dentro de hogares compartidos.
 
 
 - Backend: PHP 8.5, Fat-Free Framework, MariaDB.
