@@ -249,10 +249,10 @@ mkswap /swapfile
 swapon /swapfile
 ```
 
-El target `make prod-up` compila el frontend con Node 22 en un directorio temporal del contenedor, separado del `node_modules` del host. Limita el contenedor a 1 GB de RAM más 2 GB de swap y usa `npm ci`; el host necesita swap activa y espacio libre suficiente.
+`make prod-up` construye la imagen de Nginx, que compila el frontend dentro de Docker. No instala dependencias en el `frontend/node_modules` del host ni crea una segunda copia del frontend. En servidores pequeños, comprueba que Docker tenga espacio disponible (`df -h` y `docker system df`) antes de construir; un error `ENOSPC` significa que falta espacio en disco, aunque haya swap libre.
 
 ```bash
-docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build
+make prod-up
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml ps
 ```
 

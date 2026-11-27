@@ -1,8 +1,8 @@
 # --- ETAPA 1: Compilar el Frontend con Node ---
-FROM node:lts-alpine AS build-stage
+FROM node:22-alpine AS build-stage
 WORKDIR /app
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 ARG VITE_BUILD_SHA=__BUILD_SHA__
 ARG VITE_BUILD_DATE=__BUILD_DATE__

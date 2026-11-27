@@ -73,23 +73,20 @@ dev-rebuild:
 # 🚀 ENTORNO DE PRODUCCIÓN (PROD)
 # ==========================================
 
-# Compila el frontend localmente y levanta producción (PHP + Nginx estático)
+# Levanta producción; la imagen de Nginx compila el frontend de forma aislada.
 prod-up:
-	@echo "📦 Compilando Frontend de Vue para producción..."
-	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/source" node:22-bookworm-slim sh -c "mkdir /build && tar -C /source --exclude=node_modules --exclude=dist --exclude=dist-android -cf - . | tar -C /build -xf - && cd /build && npm ci --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build && rm -rf /source/dist && cp -a /build/dist /source/dist"
 	@echo "🚀 Levantando entorno de PRODUCCIÓN..."
-	$(COMPOSE_PROD) up -d
+	$(COMPOSE_PROD) up -d --build
 
 # Apaga el entorno de producción
 prod-down:
 	@echo "🛑 Apagando entorno de PRODUCCIÓN..."
 	$(COMPOSE_PROD) down
 
-# Recompila el frontend y reinicia contenedores de producción si cambiaste código
+# Reconstruye la imagen de Nginx y reinicia producción si cambiaste código
 prod-build:
-	@echo "🔄 Recompilando y actualizando producción..."
-	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/source" node:22-bookworm-slim sh -c "mkdir /build && tar -C /source --exclude=node_modules --exclude=dist --exclude=dist-android -cf - . | tar -C /build -xf - && cd /build && npm ci --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build && rm -rf /source/dist && cp -a /build/dist /source/dist"
-	$(COMPOSE_PROD) restart nginx
+	@echo "🔄 Reconstruyendo y actualizando producción..."
+	$(COMPOSE_PROD) up -d --build nginx
 
 # ==========================================
 # 📊 COMANDOS DE CONTROL
