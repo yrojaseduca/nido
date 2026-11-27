@@ -76,7 +76,7 @@ dev-rebuild:
 # Compila el frontend localmente y levanta producción (PHP + Nginx estático)
 prod-up:
 	@echo "📦 Compilando Frontend de Vue para producción..."
-	docker run --rm --memory=768m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:20-bookworm-slim sh -c "npm ci --no-audit --no-fund && npm run build"
+	docker run --rm --memory=384m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:22-bookworm-slim sh -c "npm ci --omit=dev --no-audit --no-fund --ignore-scripts && npm install --no-save --no-package-lock --no-audit --no-fund vite@8.0.16 @vitejs/plugin-vue@6.0.7 @tailwindcss/vite@4.3.0 && NODE_OPTIONS=--max-old-space-size=384 npm run build"
 	@echo "🚀 Levantando entorno de PRODUCCIÓN..."
 	$(COMPOSE_PROD) up -d
 
@@ -88,7 +88,7 @@ prod-down:
 # Recompila el frontend y reinicia contenedores de producción si cambiaste código
 prod-build:
 	@echo "🔄 Recompilando y actualizando producción..."
-	docker run --rm --memory=768m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:20-bookworm-slim sh -c "npm ci --no-audit --no-fund && npm run build"
+	docker run --rm --memory=384m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:22-bookworm-slim sh -c "npm ci --omit=dev --no-audit --no-fund --ignore-scripts && npm install --no-save --no-package-lock --no-audit --no-fund vite@8.0.16 @vitejs/plugin-vue@6.0.7 @tailwindcss/vite@4.3.0 && NODE_OPTIONS=--max-old-space-size=384 npm run build"
 	$(COMPOSE_PROD) restart nginx
 
 # ==========================================

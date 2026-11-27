@@ -249,6 +249,8 @@ mkswap /swapfile
 swapon /swapfile
 ```
 
+El target `make prod-up` compila el frontend con Node 22 y limita Node a 384 MB, instalando las dependencias de producción más las tres herramientas necesarias para Vite. Así evita incluir Capacitor CLI, Vitest y jsdom en el build del servidor.
+
 ```bash
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml ps
