@@ -26,7 +26,7 @@ help:
 	@echo "  make php-cs-fixer-fix — aplicar formato PHP"
 	@echo "  make rector      — aplicar refactorizaciones Rector"
 	@echo "  make rector-dry-run — revisar cambios Rector sin aplicarlos"
-	@echo "  make create-superadmin EMAIL=usuario@dominio.com — promover una cuenta verificada"
+	@echo "  make create-superadmin — crear/promover el superadmin configurado en .env"
 
 check: php-cs-fixer-dry-run phpstan rector-dry-run test-docker frontend-build
 	@echo "✅ Todas las verificaciones han pasado. La rama está lista para revisar o subir."
@@ -170,5 +170,6 @@ npm-install:
 	docker compose exec node npm install
 
 create-superadmin:
-	@test -n "$(EMAIL)" || (echo "Uso: make create-superadmin EMAIL=usuario@dominio.com" >&2; exit 1)
-	docker compose exec php php bin/create-superadmin.php "$(EMAIL)"
+	@test -n "$(SUPERADMIN_EMAIL)" || (echo "Define SUPERADMIN_EMAIL en .env" >&2; exit 1)
+	@test -n "$(SUPERADMIN_PASSWORD)" || (echo "Define SUPERADMIN_PASSWORD en .env" >&2; exit 1)
+	@SUPERADMIN_EMAIL='$(SUPERADMIN_EMAIL)' SUPERADMIN_PASSWORD='$(SUPERADMIN_PASSWORD)' docker compose run --rm --no-deps php php bin/create-superadmin.php

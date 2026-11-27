@@ -234,6 +234,8 @@ DB_ROOT_PASSWORD=otra-clave-larga-y-aleatoria
 
 Si se activa Pusher, añade las credenciales privadas solo al `.env` del servidor. La clave pública de frontend puede configurarse mediante las variables `VITE_*` antes de construir la imagen.
 
+Para aprovisionar automáticamente una cuenta superadmin, configura también `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD` en el `.env` del servidor. PHP la crea/promueve idempotentemente después de aplicar migraciones en cada arranque. Protege el `.env` con permisos `600` y no uses una contraseña compartida o débil.
+
 ## 4. Arrancar Nido
 
 Desde `/opt/nido`:
@@ -258,6 +260,18 @@ Las migraciones se ejecutan automáticamente al iniciar PHP. Para ejecutarlas ma
 
 ```bash
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml exec php php bin/migrate.php
+```
+
+También puedes crear/promover el superadmin manualmente después de levantar el servicio:
+
+```bash
+make create-superadmin
+```
+
+El comando lee las dos variables desde `.env`; no pases la contraseña como argumento de shell. La cuenta se marca con correo verificado para permitir el primer acceso. En producción, que compone `.env` con `docker-compose.prod.yaml`, ejecútalo así:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml run --rm --no-deps php php bin/create-superadmin.php
 ```
 
 ## 5. Subdominio en DonDominio y HTTPS

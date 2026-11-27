@@ -24,4 +24,9 @@ until php /var/www/backend/bin/migrate.php; do
     sleep 3
 done
 
+if [ -n "${SUPERADMIN_EMAIL:-}" ]; then
+    echo "Ensuring configured platform superadmin exists..."
+    php /var/www/backend/bin/create-superadmin.php
+fi
+
 exec docker-php-entrypoint "$@"
