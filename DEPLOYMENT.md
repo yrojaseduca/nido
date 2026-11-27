@@ -249,7 +249,7 @@ mkswap /swapfile
 swapon /swapfile
 ```
 
-El target `make prod-up` compila el frontend con Node 22, limita el contenedor a 1 GB de RAM más 2 GB de swap y omite dependencias opcionales para reducir consumo. El host necesita swap activa y espacio libre suficiente.
+El target `make prod-up` compila el frontend con Node 22 en un directorio temporal del contenedor, separado del `node_modules` del host. Limita el contenedor a 1 GB de RAM más 2 GB de swap y usa `npm ci`; el host necesita swap activa y espacio libre suficiente.
 
 ```bash
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build

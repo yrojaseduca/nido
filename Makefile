@@ -76,7 +76,7 @@ dev-rebuild:
 # Compila el frontend localmente y levanta producción (PHP + Nginx estático)
 prod-up:
 	@echo "📦 Compilando Frontend de Vue para producción..."
-	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/app" -w /app node:22-bookworm-slim sh -c "npm install --omit=optional --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build"
+	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/source" node:22-bookworm-slim sh -c "mkdir /build && tar -C /source --exclude=node_modules --exclude=dist --exclude=dist-android -cf - . | tar -C /build -xf - && cd /build && npm ci --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build && rm -rf /source/dist && cp -a /build/dist /source/dist"
 	@echo "🚀 Levantando entorno de PRODUCCIÓN..."
 	$(COMPOSE_PROD) up -d
 
@@ -88,7 +88,7 @@ prod-down:
 # Recompila el frontend y reinicia contenedores de producción si cambiaste código
 prod-build:
 	@echo "🔄 Recompilando y actualizando producción..."
-	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/app" -w /app node:22-bookworm-slim sh -c "npm install --omit=optional --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build"
+	docker run --rm --memory=1g --memory-swap=3g -v "$(CURDIR)/frontend:/source" node:22-bookworm-slim sh -c "mkdir /build && tar -C /source --exclude=node_modules --exclude=dist --exclude=dist-android -cf - . | tar -C /build -xf - && cd /build && npm ci --no-audit --no-fund && NODE_OPTIONS=--max-old-space-size=768 npm run build && rm -rf /source/dist && cp -a /build/dist /source/dist"
 	$(COMPOSE_PROD) restart nginx
 
 # ==========================================
