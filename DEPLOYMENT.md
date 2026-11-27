@@ -265,14 +265,11 @@ docker compose -f docker-compose.yaml -f docker-compose.prod.yaml exec php php b
 También puedes crear/promover el superadmin manualmente después de levantar el servicio:
 
 ```bash
-make create-superadmin
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml run --rm --no-deps --entrypoint php -w /var/www/backend -v /opt/nido/backend/bin/create-superadmin.php:/var/www/backend/bin/create-superadmin.php:ro php bin/create-superadmin.php
 ```
 
 El comando lee las dos variables desde `.env`; no pases la contraseña como argumento de shell. La cuenta se marca con correo verificado para permitir el primer acceso. En producción, que compone `.env` con `docker-compose.prod.yaml`, ejecútalo así:
-
-```bash
-docker compose -f docker-compose.yaml -f docker-compose.prod.yaml run --rm --no-deps php php bin/create-superadmin.php
-```
+Si `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD` están en `.env`, el comando del host alternativo es `make create-superadmin` (requiere GNU Make instalado).
 
 ## 5. Subdominio en DonDominio y HTTPS
 

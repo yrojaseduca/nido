@@ -5,7 +5,6 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 use App\Database\Connection;
-use PDO;
 
 $email = strtolower(trim(getenv('SUPERADMIN_EMAIL') ?: ($argv[1] ?? '')));
 $password = getenv('SUPERADMIN_PASSWORD') ?: '';
