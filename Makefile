@@ -76,7 +76,7 @@ dev-rebuild:
 # Compila el frontend localmente y levanta producción (PHP + Nginx estático)
 prod-up:
 	@echo "📦 Compilando Frontend de Vue para producción..."
-	docker compose run --rm node sh -c "npm install && npm run build"
+	docker run --rm --memory=768m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:20-bookworm-slim sh -c "npm ci --no-audit --no-fund && npm run build"
 	@echo "🚀 Levantando entorno de PRODUCCIÓN..."
 	$(COMPOSE_PROD) up -d
 
@@ -88,7 +88,7 @@ prod-down:
 # Recompila el frontend y reinicia contenedores de producción si cambiaste código
 prod-build:
 	@echo "🔄 Recompilando y actualizando producción..."
-	docker compose run --rm node sh -c "npm install && npm run build"
+	docker run --rm --memory=768m --memory-swap=2g -v "$(CURDIR)/frontend:/app" -w /app node:20-bookworm-slim sh -c "npm ci --no-audit --no-fund && npm run build"
 	$(COMPOSE_PROD) restart nginx
 
 # ==========================================
